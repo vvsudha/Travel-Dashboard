@@ -1,10 +1,7 @@
-﻿//const { Trip } = require("../modules");
-//const jwt = require("jsonwebtoken");
-//const { Trip } = require("../../modules");   // ✅ FIXED PATH
-const { Trip } = require("../modules");
+﻿const { Trip } = require("../modules");
 const jwt = require("jsonwebtoken");
 
-// ✅ Create a new travel request
+// ✅ Create a new travel request (REAL-TIME ENABLED)
 const createTravelRequest = async (req, res) => {
   try {
     console.log("📩 Received trip data:", req.body);
@@ -37,6 +34,17 @@ const createTravelRequest = async (req, res) => {
       accommodation,
       status: "Pending",
     });
+
+    // ============================================
+    // 🔥 REAL-TIME FEATURE: UPDATE DASHBOARD
+    // ============================================
+    req.io.emit("dashboardUpdated");
+
+    // ============================================
+    // 🔥 REAL-TIME FEATURE: UPDATE TRIP REQUEST LIST
+    // Only updates the logged-in user
+    // ============================================
+    req.io.to(userId.toString()).emit("tripsUpdated");
 
     res.status(201).json({
       success: true,
@@ -95,7 +103,7 @@ const getMyTravelRequests = async (req, res) => {
   }
 };
 
-// ✅ Admin: Fetch all travel requests
+// Admin functions
 const getAllTravelRequests = async (req, res) => {
   try {
     const trips = await Trip.findAll({ order: [["createdAt", "DESC"]] });
@@ -109,7 +117,6 @@ const getAllTravelRequests = async (req, res) => {
   }
 };
 
-// ✅ Admin: Update status (Approve / Reject)
 const updateTravelStatus = async (req, res) => {
   try {
     const { id } = req.params;
